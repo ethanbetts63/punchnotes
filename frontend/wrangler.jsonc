@@ -1,0 +1,31 @@
+// The front end on Cloudflare Workers, through OpenNext (_docs/deployment.md). Deploy with `npm run deploy`,
+// which builds the pushed main and runs `opennextjs-cloudflare deploy`; never bare `wrangler deploy`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "punchnotes",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // OpenNext calls itself through this binding; the service is this Worker's own name.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "punchnotes" }],
+  // The ISR and fetch cache (open-next.config.ts). `opennextjs-cloudflare deploy` fills it with the build's prerendered
+  // pages.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "punchnotes-opennext-cache" }],
+  // The queue that regenerates a stale ISR page in the background.
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // next/image's optimiser.
+  "images": { "binding": "IMAGES" },
+  // Beside PythonAnywhere (us-east-1): a page makes its Django calls one after another, so the Worker runs next to
+  // Django rather than next to the visitor.
+  "placement": { "region": "aws:us-east-1" },
+  "observability": { "enabled": true },
+  // Plain settings only, all public; there are no secrets. `npm run deploy` also builds with them, since
+  // DJANGO_API_URL (next.config's rewrites) is fixed at build time.
+  "vars": {
+    "DEPLOY_HOST": "cloudflare",
+    "DJANGO_API_URL": "https://api.punchnotes.app",
+  },
+  "dev": { "port": 4890 },
+}

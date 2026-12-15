@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# The Cloudflare build (OpenNext) and Wrangler's local state; .dev.vars* is Wrangler's own env file.
+.open-next/
+.wrangler/
+.dev.vars*

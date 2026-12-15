@@ -1,10 +1,17 @@
-import fs from 'fs';
-import path from 'path';
 import { marked } from 'marked';
 import { getArticlePageMeta } from '@/lib/articleMeta';
 
-const ARTICLES_DIR = path.join(process.cwd(), 'articles');
 const AUTHOR_NAME = 'Ethan Betts';
+
+/**
+ * Every article's markdown, keyed by file name, read from `articles/` by next.config.ts while building and inlined
+ * into the server bundle. Not read from disk per request: the Cloudflare Worker has no `articles/` directory, only
+ * what the build bundled. (Not `import.meta.glob`: that is Turbopack's alone, and `npm run dev` runs webpack.)
+ */
+const SOURCES: Record<string, string> = JSON.parse(process.env.ARTICLE_SOURCES ?? '{}');
+
+/** Before the move to Cloudflare these came from file timestamps, which in a build are the checkout's time. */
+const FALLBACK_DATE = '2026-07-01';
 
 export interface ArticleMeta {
   slug: string;
@@ -40,19 +47,13 @@ function extractExcerpt(markdown: string): string {
 }
 
 function articleFilenames(): string[] {
-  if (!fs.existsSync(ARTICLES_DIR)) return [];
-  return fs
-    .readdirSync(ARTICLES_DIR)
-    .filter((f) => f.endsWith('.md'))
-    .sort();
+  return Object.keys(SOURCES).sort();
 }
 
 export function getAllArticleMeta(): ArticleMeta[] {
   return articleFilenames().map((filename) => {
     const slug = slugFromFilename(filename);
-    const filepath = path.join(ARTICLES_DIR, filename);
-    const raw = fs.readFileSync(filepath, 'utf-8');
-    const stat = fs.statSync(filepath);
+    const raw = SOURCES[filename];
 
     const pageMeta = getArticlePageMeta(slug);
     return {
@@ -60,8 +61,8 @@ export function getAllArticleMeta(): ArticleMeta[] {
       title: pageMeta?.title ?? extractTitle(raw),
       excerpt: pageMeta?.description ?? extractExcerpt(raw),
       authorName: AUTHOR_NAME,
-      publishedDate: pageMeta?.publishedDate ?? stat.birthtime.toISOString().split('T')[0],
-      lastModified: stat.mtime.toISOString().split('T')[0],
+      publishedDate: pageMeta?.publishedDate ?? FALLBACK_DATE,
+      lastModified: pageMeta?.modifiedDate ?? pageMeta?.publishedDate ?? FALLBACK_DATE,
     };
   });
 }
@@ -71,11 +72,9 @@ export function getAllArticleSlugs(): string[] {
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | null> {
-  const filepath = path.join(ARTICLES_DIR, `${slug}.md`);
-  if (!fs.existsSync(filepath)) return null;
+  const raw = SOURCES[`${slug}.md`];
+  if (raw === undefined) return null;
 
-  const raw = fs.readFileSync(filepath, 'utf-8');
-  const stat = fs.statSync(filepath);
   const html = await marked(raw, { gfm: true });
   const pageMeta = getArticlePageMeta(slug);
 
@@ -84,8 +83,8 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     title: pageMeta?.title ?? extractTitle(raw),
     excerpt: pageMeta?.description ?? extractExcerpt(raw),
     authorName: AUTHOR_NAME,
-    publishedDate: pageMeta?.publishedDate ?? stat.birthtime.toISOString().split('T')[0],
-    lastModified: stat.mtime.toISOString().split('T')[0],
+    publishedDate: pageMeta?.publishedDate ?? FALLBACK_DATE,
+    lastModified: pageMeta?.modifiedDate ?? pageMeta?.publishedDate ?? FALLBACK_DATE,
     html,
   };
 }
