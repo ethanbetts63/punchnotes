@@ -33,7 +33,8 @@
 
 ## Deploy the API, then resubmit the sitemap
 
-The frontend deploys on push; the API at api.punchnotes.app does not. Until the API is deployed:
+The API at api.punchnotes.app is deployed by hand; so is the frontend since the move to Cloudflare (`npm run deploy`,
+`_docs/deployment.md`). Until the API is deployed:
 - old `-setNN-` set URLs and the nine episodes whose YouTube id starts with a hyphen still 404 (`883a902`);
 - comedian pages show no jokes and no joke-type sentence, because `sample_jokes` and `joke_type_counts` come from
   the new comedian endpoint (2026-10-14).
@@ -53,3 +54,15 @@ trust the site lacks. Start with the regulars and golden-ticket winners.
 malcolm-hatchett, sara-weinshenk, aloe-mean, aya-amarir, jj-alexander, john-callaghan, liam-o-brian, orhun-timur,
 ric-diez, ryan-middendorf). `charlie-mac` is probably `charlie-mack`, which exists. The sitemap and the comedians hub
 both skip them, so they appear nowhere until imported.
+
+## Retire Vercel once the Worker has run a week
+
+The frontend moved to Cloudflare Workers on 2026-12-15 (`_docs/deployment.md`); the Vercel project is kept as the
+rollback. Once the owner says so: delete the Vercel project, the `_vercel` TXT record in the punchnotes.app zone,
+`@vercel/analytics`, `@vercel/speed-insights`, `lib/deploy.ts` and `DEPLOY_HOST`, and the Vercel section of the doc.
+
+## The joke originality checker fails
+
+Since at least 2026-12-15 every check returns 502: Django's embedding call to Hugging Face gets `402 Payment Required`.
+On the Worker the visitor sees "Upstream error (502)" rather than Django's message, because Cloudflare replaces an
+origin's 502 body.
