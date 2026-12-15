@@ -61,7 +61,7 @@ class CapturingLog:
 def test_run_update_ep_meta_reports_failure_details(tmp_path, settings):
     archive = tmp_path / "kt_ep_archive.jsonl"
     archive.write_text('{"episode_title":"Missing video id"}\n', encoding="utf-8")
-    settings.PIPELINE_DATA_DIR = tmp_path
+    settings.PIPELINE_EP_ARCHIVE = archive
     log = CapturingLog()
 
     run_update_ep_meta(log)

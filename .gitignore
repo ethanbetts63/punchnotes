@@ -13,3 +13,6 @@ db.sqlite3
 
 # Generated assets
 /frontend/public/set-images/
+
+# collectstatic output (WhiteNoise)
+/staticfiles/

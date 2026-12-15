@@ -66,3 +66,22 @@ rollback. Once the owner says so: delete the Vercel project, the `_vercel` TXT r
 Since at least 2026-12-15 every check returns 502: Django's embedding call to Hugging Face gets `402 Payment Required`.
 On the Worker the visitor sees "Upstream error (502)" rather than Django's message, because Cloudflare replaces an
 origin's 502 body.
+
+## Move the API to the OVH server (prepared on branch `ovh-prep`, 15 Dec 2026)
+
+- The plan and what's left: `ftd-infra/sites/punchnotes.md` (outside this repository). The container, Kamal config
+  and `/up`, `/api/health/` and Cloudflare-address middleware are on the local branch `ovh-prep`, not merged.
+- PythonAnywhere's `/var/www/api_punchnotes_app_wsgi.py` appends `/home/ethanbetts/bloomprint` to `sys.path`, a
+  leftover from a copied WSGI file. The live API answers with punchnotes' endpoints, so it doesn't decide what runs
+  today; fix it to `/home/ethanbetts/punchnotes` next time the Web tab is open, or drop it with PythonAnywhere.
+- The frontend sends no visitor address to Django: Worker server-side fetches and the browser's `/api/*` rewrite both
+  reach Django as the Worker. Throttles (anon 300/hour, plagiarism 10/hour) therefore share one bucket per Worker
+  egress address. Once on the OVH server, check in the rehearsal which address `CF-Connecting-IP` carries for the
+  Worker's same-zone fetches (runbook 6d); if it's the Worker's, add the freethedesk pattern (a proxy secret plus
+  `X-FTP-Client-IP` from `cf-connecting-ip`) or exempt the ISR fetches.
+- `VERCEL_BUILD_API_KEY` in PythonAnywhere's `.env` is read by nothing; drop it.
+- Pre-existing test failures (15 Dec): 6 collection errors (`test_extract_set.py` imports a removed
+  `WHISPER_ANNOTATION_RE`; `test_find_long_tag_runs.py` and `test_tag_review.py` import removed modules; three
+  duplicate test basenames, `test_comedian_aliases`, `test_annotated`, `test_set_images`, collide without
+  `__init__.py`) and `test_tag_run_review_commands.py::test_extract_then_apply_relabel_round_trip`
+  (`extract_tag_runs` no longer exists).

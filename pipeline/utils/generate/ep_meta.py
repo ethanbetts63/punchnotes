@@ -99,7 +99,7 @@ def generate_ep_meta(options: dict, log: Log) -> None:
             return
         log(f"  {len(queue)} video(s) to scrape")
 
-    archive_path = settings.PIPELINE_DATA_DIR / "kt_ep_archive.jsonl"
+    archive_path = settings.PIPELINE_EP_ARCHIVE
 
     succeeded = failed = 0
     with archive_path.open("a", encoding="utf-8") as archive:

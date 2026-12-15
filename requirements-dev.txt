@@ -13,6 +13,7 @@ djangorestframework==3.17.1
 filelock==3.29.1
 fsspec==2026.4.0
 greenlet==3.5.1
+gunicorn==27.0.1
 h11==0.16.0
 hf-xet==1.5.0
 httpcore==1.0.9
@@ -65,5 +66,6 @@ typer==0.25.1
 typing_extensions==4.15.0
 tzdata==2026.2
 urllib3==2.7.0
+whitenoise==6.12.0
 youtube-transcript-api==1.2.4
 yt-dlp==2026.3.17

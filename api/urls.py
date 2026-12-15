@@ -1,7 +1,9 @@
 from django.urls import path
 from . import views
+from .views.health import health_check
 
 urlpatterns = [
+    path("health/", health_check, name="health-check"),
     path("killtony/episodes/", views.VideoListView.as_view()),
     path("killtony/episodes/<slug:slug>/", views.VideoDetailView.as_view()),
     path("killtony/comedians/", views.ComedianListView.as_view()),

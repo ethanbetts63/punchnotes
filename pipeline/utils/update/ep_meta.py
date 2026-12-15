@@ -81,7 +81,7 @@ def ingest_ep_meta_jsonl(jsonl_text: str) -> dict:
 
 
 def run_update_ep_meta(log: Log) -> None:
-    path = settings.PIPELINE_DATA_DIR / "kt_ep_archive.jsonl"
+    path = settings.PIPELINE_EP_ARCHIVE
     if not path.exists():
         log("kt_ep_archive.jsonl not found.")
         return

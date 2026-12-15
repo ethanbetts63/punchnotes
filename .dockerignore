@@ -1,0 +1,22 @@
+# Kept out of the image. Kamal builds from a clean git clone of HEAD, so untracked files are excluded anyway;
+# this is for local builds and for tracked files the API never reads.
+# (.dockerignore has no end-of-line comments: a comment goes on its own line.)
+.git
+.env
+.env.*
+venv/
+.venv/
+staticfiles/
+mediafiles/
+**/__pycache__
+**/*.pyc
+.pytest_cache/
+.claude/
+.kamal/
+_docs/
+frontend/
+# The pipeline's working data lives in volumes, not the image. Only the committed episode archive is read from the
+# code (PIPELINE_EP_ARCHIVE), so it stays.
+pipeline/data/*
+!pipeline/data/kt_ep_archive.jsonl
+pipeline/data_private/

@@ -1,0 +1,22 @@
+# The rehearsal destination: `kamal-ftd deploy -d rehearsal` reads config/deploy.yml, then this on top.
+# A separate copy on api-next.punchnotes.app that shares nothing with production but the server: its own database,
+# its own volumes and its own generated secrets. punchnotes sends no email or SMS at all.
+proxy:
+  host: api-next.punchnotes.app
+
+env:
+  clear:
+    SERVER_BASE_URL: https://api-next.punchnotes.app
+    DB_NAME: punchnotes_rehearsal
+    DB_USER: punchnotes_rehearsal
+  # Replaces production's list (Kamal merges a destination's arrays by replacing them).
+  secret:
+    - SECRET_KEY
+    - DB_PASSWORD
+    - PIPELINE_API_KEY
+    - punchnotes_embedding_token
+
+volumes:
+  - punchnotes_mediafiles_rehearsal:/app/mediafiles
+  - punchnotes_pipeline_data_rehearsal:/app/var/pipeline-data
+  - punchnotes_pipeline_data_private_rehearsal:/app/var/pipeline-data-private
