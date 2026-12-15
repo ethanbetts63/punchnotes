@@ -13,7 +13,7 @@
 //
 // Workers serves public/ and /_next/static straight from its static assets, without running the Worker, so
 // next.config's headers() never reach those files. The same headers go into the assets' `_headers` file, read from
-// next.config itself so the two cannot drift.
+// next.config itself so the two cannot drift, with the year-long cache for /_next/static that Vercel gives it.
 
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -47,7 +47,13 @@ async function writeAssetHeaders(copy, vars) {
     const { default: config } = await import(pathToFileURL(path.join(copy, 'next.config.ts')).href);
     const site = (await config.headers()).find((rule) => rule.source === '/:path*');
     if (!site) throw new Error("deploy: next.config has no '/:path*' headers.");
-    const lines = ['/*', ...site.headers.map(({ key, value }) => `  ${key}: ${value}`)];
+    const lines = [
+      '/*',
+      ...site.headers.map(({ key, value }) => `  ${key}: ${value}`),
+      // Content-hashed, so cached for good, as Vercel serves them; otherwise Workers sends `max-age=0`.
+      '/_next/static/*',
+      '  Cache-Control: public, max-age=31536000, immutable',
+    ];
     writeFileSync(path.join(copy, '.open-next', 'assets', '_headers'), `${lines.join('\n')}\n`);
   } finally {
     process.chdir(cwd);
