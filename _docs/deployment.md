@@ -1,7 +1,8 @@
 # Deployment
 
-The backend (Django, `api.punchnotes.app`) runs on PythonAnywhere and is pulled and reloaded there by hand. The
-frontend runs on Cloudflare Workers since 2026-12-15; before that it was on Vercel.
+The backend (Django, `api.punchnotes.app`) runs on the OVH server `ftd-syd-1` since 2026-12-16, deployed with Kamal
+behind Cloudflare Tunnel (below); before that it ran on PythonAnywhere, which is kept as the rollback until
+2026-12-30. The frontend runs on Cloudflare Workers since 2026-12-15; before that it was on Vercel.
 
 ## Frontend (Cloudflare Workers)
 
@@ -22,8 +23,10 @@ npm run deploy
   no secrets.
 - **Domains**: `www.punchnotes.app` and `punchnotes.app` are the Worker's Custom Domains. The apex goes to `www` by
   the zone's Redirect Rule "apex to www" (308, query kept); "Always Use HTTPS" sends `http` to `https`.
-  `api.punchnotes.app` is unchanged: a DNS-only CNAME to `webapp-3106307.pythonanywhere.com`.
-- **Placement**: `aws:us-east-1`, beside PythonAnywhere, since a page makes its Django calls one after another.
+  `api.punchnotes.app` is the tunnel `ftd-syd-1`'s published application (to `http://kamal-proxy:80`) since
+  2026-12-16; before that a DNS-only CNAME to `webapp-3106307.pythonanywhere.com` (the rollback value).
+- **Placement**: `aws:ap-southeast-2`, beside the API in Sydney, since a page makes its Django calls one after another
+  (`aws:us-east-1` while the API was on PythonAnywhere).
 - **ISR**: the `/killtony` hubs and the sitemap revalidate every five minutes, and `lib/serverApi`'s fetches are cached
   as long. The cache is the R2 bucket `punchnotes-opennext-cache`, filled with the prerendered pages on every deploy;
   the Durable Object queue (`DOQueueHandler`) regenerates stale pages in the background.
@@ -42,13 +45,13 @@ Custom Domains from the Worker (Workers → punchnotes → Domains), delete the 
 the DNS record the move replaced, `www` CNAME `3c979d82fdb56720.vercel-dns-017.com`, DNS only, TTL 10 min. Before the
 move the apex had no DNS record at all, so `punchnotes.app` did not resolve. Retiring Vercel is in `to_do.md`.
 
-## OVH server (Kamal): prepared, not live
+## OVH server (Kamal): live since 2026-12-16
 
-Prepared on 15 Dec 2026 on the local branch `ovh-prep` (not pushed, not merged): the API as a container for the
-owner's OVH server `ftd-syd-1`, deployed with Kamal behind Cloudflare Tunnel, the same way freethedesk moved. The
-plan, with what's left and the switch-over steps, is `ftd-infra/sites/punchnotes.md`; the server-wide runbook is
-`redesigns/.notes/backend-hosting-runbook.md` (both outside this repository). `api.punchnotes.app` stays on
-PythonAnywhere until the switch-over.
+The API as a container on the owner's OVH server `ftd-syd-1`, deployed with Kamal behind Cloudflare Tunnel, the same
+way freethedesk moved. Prepared on 15 Dec 2026, switched over on 16 Dec 2026. The plan, with the rollback steps, is
+`ftd-infra/sites/punchnotes.md`; the server-wide runbook is `redesigns/.notes/backend-hosting-runbook.md` (both
+outside this repository). Deploy with `kamal-ftd deploy` (or, on a slow link, `ftd-infra/bin/server-build` then
+`kamal-ftd app boot --version <sha>`).
 
 - **Files:** `Dockerfile` (Python 3.12 slim trixie, two stages, no build secret), `.dockerignore`,
   `bin/docker-entrypoint` (migrate and `check --deploy --fail-level WARNING` before gunicorn),

@@ -17,9 +17,9 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
   // next/image's optimiser.
   "images": { "binding": "IMAGES" },
-  // Beside PythonAnywhere (us-east-1): a page makes its Django calls one after another, so the Worker runs next to
-  // Django rather than next to the visitor.
-  "placement": { "region": "aws:us-east-1" },
+  // Beside the API on the OVH server in Sydney (since 16 Dec 2026; before that PythonAnywhere, aws:us-east-1): a page
+  // makes its Django calls one after another, so the Worker runs next to Django rather than next to the visitor.
+  "placement": { "region": "aws:ap-southeast-2" },
   "observability": { "enabled": true },
   // Plain settings only, all public; there are no secrets. `npm run deploy` also builds with them, since
   // DJANGO_API_URL (next.config's rewrites) is fixed at build time.
