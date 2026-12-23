@@ -43,7 +43,7 @@ npm run deploy
 The Vercel project still builds on every push but no longer serves the site. To fall back to it: remove the two
 Custom Domains from the Worker (Workers → punchnotes → Domains), delete the "apex to www" Redirect Rule, and add back
 the DNS record the move replaced, `www` CNAME `3c979d82fdb56720.vercel-dns-017.com`, DNS only, TTL 10 min. Before the
-move the apex had no DNS record at all, so `punchnotes.app` did not resolve. Retiring Vercel is in `to_do.md`.
+move the apex had no DNS record at all, so `punchnotes.app` did not resolve. Retiring Vercel is a to-do kept by the owner.
 
 ## OVH server (Kamal): live since 2026-12-16
 
