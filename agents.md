@@ -2,4 +2,4 @@ do not write migrations files. you should just run python manage.py makemigratio
 
 Shorthand: FTD = freethedesk, FTP = freetheplatform.
 
-`_docs/to_do.md` holds open tasks. Append any you find; delete one once you know it's done.
+To-dos are kept privately by the owner, not in this repository. Tell the owner about any you find.
