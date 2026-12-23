@@ -12,8 +12,6 @@
     "deploy": "node scripts/deploy-cloudflare.mjs"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
     "lucide-react": "^1.17.0",
     "marked": "^18.0.4",
     "next": "^16.5.1",

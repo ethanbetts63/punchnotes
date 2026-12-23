@@ -3,9 +3,6 @@ import { Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { onCloudflare } from "@/lib/deploy";
 
 const barlow = Barlow_Condensed({
   subsets: ["latin"],
@@ -43,14 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-grow">{children}</main>
           <Footer />
         </div>
-        {/* Vercel's scripts are served by Vercel alone and 404 on the Worker, where Cloudflare Web Analytics is
-            injected by the zone instead. */}
-        {!onCloudflare() && (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
-        )}
       </body>
     </html>
   );

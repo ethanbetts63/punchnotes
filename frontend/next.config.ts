@@ -50,7 +50,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          // Vercel adds this to every response itself; Cloudflare does not.
+          // Cloudflare does not add this itself.
           { key: "Strict-Transport-Security", value: "max-age=63072000" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },

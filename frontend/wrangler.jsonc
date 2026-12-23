@@ -24,7 +24,6 @@
   // Plain settings only, all public; there are no secrets. `npm run deploy` also builds with them, since
   // DJANGO_API_URL (next.config's rewrites) is fixed at build time.
   "vars": {
-    "DEPLOY_HOST": "cloudflare",
     "DJANGO_API_URL": "https://api.punchnotes.app",
   },
   "dev": { "port": 4890 },
