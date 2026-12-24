@@ -4,7 +4,7 @@
 # Stage 1 compiles everything that needs compilers; stage 2 holds only what runs. punchnotes has no private package,
 # so, unlike freethedesk, the build needs no GitHub token.
 
-# Python 3.12, PythonAnywhere's version. Debian release pinned in the tag.
+# Python 3.12, the version the lockfile is resolved with. Debian release pinned in the tag.
 ARG PYTHON=3.12-slim-trixie
 
 FROM python:${PYTHON} AS build
