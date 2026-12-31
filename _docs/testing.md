@@ -1,51 +1,23 @@
-# Testing
+# Backend tests
 
-## Stack
+The rules, layers and what to do with a failing test are in
+`../../freetheplatform/_docs/testing-standard-backend.md`. Only what is PunchNotes' own is here.
 
-pytest + pytest-django. Install dev dependencies with:
-```
-pip install -r requirements-dev.txt
-```
-
-Run all tests:
-```
-pytest
+```bash
+venv/bin/python -m pytest --continue-on-collection-errors
 ```
 
-## Structure
-
-Tests live inside each app, mirroring the app's directory structure:
-
-```
-pipeline/tests/
-  conftest.py                          # shared fixtures (comedian, video, standup_set)
-  management/commands/
-    test_extract_set.py
-    test_find_similar_comedians.py
-    test_generate_embedding_report.py
-  utils/
-    test_comedian_aliases.py
-    test_similar_comedians.py
-    test_transcript_windows.py
-    test_ownership.py
-    generate/
-      test_embeddings.py
-    update/
-      test_records.py
-  json_validation/
-    test_validator.py
-
-api/tests/
-  conftest.py                          # api_client fixture (pre-authed pipeline client)
-  views/
-    test_search.py
-    test_pipeline.py
-```
-
-## Conventions
-
-- DB tests use `pytestmark = pytest.mark.django_db` at module level
-- Tests that need a temp filesystem use pytest's built-in `tmp_path` fixture with `override_settings(PIPELINE_DATA_DIR=tmp_path)`
-- No classes — flat functions unless grouping genuinely aids readability
-- Shared model setup goes in `conftest.py` fixtures; one-off setup stays inline
-- `django_assert_num_queries` for query count assertions (not `assertNumQueries`)
+- **Needs** `.env` (the settings have no fallbacks), a local MySQL whose user has rights on `test_<DB_NAME>`, and a
+  virtualenv installed from `requirements-dev.txt`. Without `whitenoise` in it, every test that makes a request fails.
+- **One run at a time:** runs share that database, and nothing here makes the second wait, as other sites' suites do.
+- **Expected failures:**
+  - Three files share a name with a file in another folder, and most test folders have no `__init__.py`, so pytest reports
+    `import file mismatch`: `update/test_comedian_aliases.py`, `upload/test_annotated.py` and `upload/test_set_images.py`,
+    under `pipeline/tests/utils/`. Add `--import-mode=importlib` to run them.
+  - `test_extract_set.py`, `test_find_long_tag_runs.py`, `test_tag_review.py` and
+    `test_extract_then_apply_relabel_round_trip` test code that has been removed.
+- **Layout:** test folders mirror the code's own (`pipeline/tests/utils/update/`), not the standard's `model_tests/` and
+  `view_tests/`. Tests are plain functions, and there are no factories: shared rows are fixtures in each `conftest.py`.
+- **Fixtures:** `api_client` in `api/tests/` is already signed in with the pipeline key; use `client` for a visitor.
+- **Files:** a test that reads or writes pipeline data points `PIPELINE_DATA_DIR` and `PIPELINE_PRIVATE_DATA_DIR` at
+  `tmp_path` with `override_settings`, never the real folders.
