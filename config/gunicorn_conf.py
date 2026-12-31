@@ -1,4 +1,4 @@
-"""gunicorn's settings in the container on the OVH server (Dockerfile CMD). PythonAnywhere does not use this.
+"""gunicorn's settings in the container on the OVH server (Dockerfile CMD).
 
 Sized for memory: 2 workers x 2 threads within the 900 MB cap in config/deploy.yml. WEB_CONCURRENCY changes the
 worker count without a rebuild.

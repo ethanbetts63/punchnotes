@@ -8,8 +8,8 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 # The pipeline's server-side state (inboxes, queues, archives). In the container on the OVH server these are Docker
-# volumes mounted outside the code (config/deploy.yml), so a deploy never replaces them; on PythonAnywhere and
-# locally they stay where they always were.
+# volumes mounted outside the code (config/deploy.yml), so a deploy never replaces them; locally
+# they are in the code's own folder.
 PIPELINE_DATA_DIR = Path(os.environ.get("PIPELINE_DATA_DIR") or BASE_DIR / "pipeline" / "data")
 PIPELINE_PRIVATE_DATA_DIR = Path(
     os.environ.get("PIPELINE_PRIVATE_DATA_DIR") or BASE_DIR / "pipeline" / "data_private"
@@ -55,7 +55,7 @@ MIDDLEWARE = [
     # The OVH server's deploy health check: answers before anything reads the Host header.
     "config.middleware.UpCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    # Admin and DRF static files, in the container and on PythonAnywhere alike.
+    # Admin and DRF static files.
     "whitenoise.middleware.WhiteNoiseMiddleware",
     # Behind Cloudflare Tunnel only (TRUST_CF_CONNECTING_IP): the visitor's address from CF-Connecting-IP, before
     # anything (the throttles) reads it.
@@ -181,15 +181,15 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "mediafiles"
 # Django serves /media/ itself only where SERVE_MEDIA is on: in the container on the OVH server, which has no
-# PythonAnywhere static-files mapping (config/urls.py). Off on PythonAnywhere, where the mapping serves it.
+# web server in front of Django to do it (config/urls.py).
 SERVE_MEDIA = env_bool("SERVE_MEDIA", False)
 
 # On only on the OVH server, where Cloudflare Tunnel is the one way in and so Cloudflare's CF-Connecting-IP is the
-# visitor's address (config.middleware.CloudflareClientMiddleware). Off on PythonAnywhere, where `api.` is DNS-only
-# and anybody can send the header.
+# visitor's address (config.middleware.CloudflareClientMiddleware). Off unless Cloudflare is in front:
+# anywhere else, anybody can send the header.
 TRUST_CF_CONNECTING_IP = env_bool("TRUST_CF_CONNECTING_IP", False)
 
-# Everything to stderr, so `kamal app logs` (and PythonAnywhere's error log) shows Django's warnings and errors.
+# Everything to stderr, so `kamal app logs` shows Django's warnings and errors.
 # Django's own default sends nothing anywhere when DEBUG is off.
 LOGGING = {
     "version": 1,

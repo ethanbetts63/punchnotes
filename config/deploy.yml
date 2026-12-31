@@ -1,6 +1,5 @@
-# Kamal: the API on the OVH server (ftd-syd-1), behind Cloudflare Tunnel. Live since 16 Dec 2026 (PythonAnywhere is
-# the rollback until 30 Dec). See _docs/deployment.md and
-# redesigns/.notes/backend-hosting-runbook.md (outside this repository).
+# Kamal: the API on the OVH server (ftd-syd-1), behind Cloudflare Tunnel. Live since 16 Dec 2026.
+# See _docs/deployment.md and redesigns/.notes/backend-hosting-runbook.md (outside this repository).
 #
 # Rehearsal first: `kamal-ftd setup -d rehearsal` (config/deploy.rehearsal.yml, api-next.punchnotes.app).
 # Secrets come from Bitwarden Secrets Manager (.kamal/secrets*): run Kamal as `kamal-ftd` (../ftd-infra/bin).
@@ -75,7 +74,7 @@ env:
     # The pipeline's server-side state, on the volumes below rather than in the code (config/settings.py).
     PIPELINE_DATA_DIR: /app/var/pipeline-data
     PIPELINE_PRIVATE_DATA_DIR: /app/var/pipeline-data-private
-    # No PythonAnywhere static-files mapping here: Django serves /media/ (set images) itself, Cloudflare caches it.
+    # Django serves /media/ (set images) itself, Cloudflare caches it.
     SERVE_MEDIA: "true"
     # Only Cloudflare can reach this server, so its CF-Connecting-IP is the visitor's address.
     TRUST_CF_CONNECTING_IP: "true"
@@ -93,9 +92,9 @@ env:
 volumes:
   # MEDIA_ROOT: the set images /media/ serves.
   - punchnotes_mediafiles:/app/mediafiles
-  # PythonAnywhere's ~/punchnotes/pipeline/data (inboxes, the scrape queue and histories, set_images_archive).
+  # The pipeline's server-side data (inboxes, the scrape queue and histories, set_images_archive).
   - punchnotes_pipeline_data:/app/var/pipeline-data
-  # PythonAnywhere's ~/punchnotes/pipeline/data_private (the annotated-set archive and the alias files).
+  # Its private data (the annotated-set archive and the alias files).
   - punchnotes_pipeline_data_private:/app/var/pipeline-data-private
 
 # Old containers kept for `kamal rollback`; 3 keeps the 75 GB disk comfortable.

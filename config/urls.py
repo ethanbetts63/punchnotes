@@ -33,6 +33,6 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 elif settings.SERVE_MEDIA:
-    # The OVH server has no PythonAnywhere static-files mapping: Django serves the public set images itself, and
-    # Cloudflare caches them (api.views.media.serve_media).
+    # On the OVH server Django serves the public set images itself, and Cloudflare caches them
+    # (api.views.media.serve_media).
     urlpatterns += [re_path(r"^media/(?P<path>.*)$", serve_media)]
